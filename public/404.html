@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>The Orbit Way — redirecting</title>
+    <script>
+      // GitHub Pages serves this file for unknown paths (it does not rewrite them like a
+      // real SPA host). The app uses HashRouter, so recover the intended route by moving
+      // the path into the hash and handing control back to the site root.
+      var root = location.pathname.split("/").slice(0, -1).join("/") + "/";
+      var rest = location.pathname.replace(root, "").split("/").filter(Boolean);
+      location.replace(root + "#/" + rest.join("/") + (location.search || ""));
+    </script>
+  </head>
+  <body>
+    <p>Taking you to <a id="t" href="./">The Orbit Way</a>…</p>
+    <script>document.getElementById("t").href = root;</script>
+  </body>
+</html>

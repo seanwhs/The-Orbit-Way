@@ -1,0 +1,166 @@
+/* Reader styles: layout, lightbox, print. Motion utilities live in src/index.css. */
+
+/* ---- reader layout ---- */
+.reader-shell {
+  --reader-size: 1.05rem;
+  --reader-measure: 46rem;
+}
+.reader-shell[data-size="sm"] {
+  --reader-size: 0.95rem;
+}
+.reader-shell[data-size="md"] {
+  --reader-size: 1.05rem;
+}
+.reader-shell[data-size="lg"] {
+  --reader-size: 1.18rem;
+}
+.reader-shell[data-width="reading"] {
+  --reader-measure: 42rem;
+}
+.reader-shell[data-width="wide"] {
+  --reader-measure: 58rem;
+}
+.reader-prose {
+  font-size: var(--reader-size);
+  max-width: var(--reader-measure);
+}
+.toc-sticky {
+  position: sticky;
+  top: 4.5rem;
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--primary) transparent;
+}
+
+/* ---- lightbox ---- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  gap: 1rem;
+  padding: 2rem;
+  background: oklch(0.15 0.02 265 / 0.86);
+  backdrop-filter: blur(6px);
+  animation: fade-in 0.2s ease-out both;
+}
+.lightbox img {
+  max-height: 78vh;
+  max-width: min(92vw, 74rem);
+  border-radius: 0.75rem;
+  box-shadow: 0 30px 80px -20px oklch(0 0 0 / 0.7);
+  animation: pop-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ---- scroll progress ---- */
+.read-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--primary), var(--accent, var(--primary)));
+  z-index: 50;
+  transition: width 0.12s linear;
+}
+
+/* ---- comic ---- */
+.comic-stage {
+  background:
+    radial-gradient(60rem 30rem at 50% -10%, oklch(0.55 0.17 268 / 0.18), transparent 70%),
+    oklch(0.17 0.015 265);
+}
+.comic-page {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.9rem;
+  border: 1px solid oklch(1 0 0 / 0.12);
+  box-shadow: 0 24px 60px -24px oklch(0 0 0 / 0.65);
+}
+.comic-page img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.comic-line {
+  position: absolute;
+  max-width: 46%;
+  font-size: clamp(0.6rem, 1.5vw, 0.9rem);
+  line-height: 1.35;
+  border-radius: 0.5rem;
+  padding: 0.4rem 0.55rem;
+  text-wrap: balance;
+}
+.comic-line[data-type="caption"] {
+  background: oklch(0.98 0.01 95 / 0.92);
+  color: oklch(0.25 0.02 265);
+  font-weight: 600;
+  border-left: 3px solid oklch(0.55 0.17 268);
+}
+.comic-line[data-type="speech"] {
+  background: oklch(1 0 0 / 0.94);
+  color: oklch(0.2 0.02 265);
+  border-radius: 0.9rem;
+  border: 1px solid oklch(0.2 0.02 265 / 0.25);
+}
+.comic-line[data-type="shout"] {
+  background: oklch(0.62 0.19 25 / 0.95);
+  color: oklch(0.99 0 0);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.comic-line[data-type="thought"] {
+  background: oklch(0.97 0.02 265 / 0.9);
+  color: oklch(0.25 0.02 265);
+  border-radius: 1.2rem;
+  font-style: italic;
+}
+
+/* ---- video ---- */
+.video-frame {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: oklch(0.16 0.015 265);
+  aspect-ratio: 16 / 9;
+}
+.video-frame video {
+  width: 100%;
+  height: 100%;
+  display: block;
+  background: #000;
+}
+
+/* ---- print ---- */
+@media print {
+  .no-print,
+  header,
+  footer,
+  nav {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .reader-prose {
+    max-width: none;
+    font-size: 11pt;
+  }
+  .reader-page {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  pre,
+  table,
+  figure,
+  aside {
+    break-inside: avoid;
+  }
+  a::after {
+    content: "";
+  }
+}

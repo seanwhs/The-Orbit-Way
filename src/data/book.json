@@ -1,0 +1,866 @@
+{
+ "parts": [
+  "The Idea",
+  "The Architecture",
+  "The Governance Spine",
+  "The Modules",
+  "Security and Threats",
+  "The Build"
+ ],
+ "chapters": [
+  {
+   "n": 1,
+   "part": 0,
+   "title": "The Problem with Autonomous Agents",
+   "fq": {
+    "what": "An autonomous agent picks and executes its own actions; Orbit instead has assistants propose, humans approve, and a ledger record.",
+    "why": "Automation bias, excessive agency and unwritten records turn hallucinations into incidents.",
+    "when": "Where actions are hard to reverse or detect: customer comms, money, production, safety-model changes.",
+    "how": "Walk one R2 decision: gateway checks tier, SENTINEL binds approval, token issued, send, verify, ledger entry."
+   },
+   "takeaway": "Autonomy is cheap until it isn't; propose-approve-record buys auditability and small blast radius.",
+   "terms": [
+    "Automation bias",
+    "Excessive agency",
+    "Approval token",
+    "Ledger"
+   ],
+   "reflect": [
+    "Which of your current AI workflows lets a model act without a named human decision?",
+    "What would an auditor need to reconstruct one approval six months later?"
+   ],
+   "apply": "List three actions in your organisation that are hard to reverse. Assign each a ceremony level (auto, approve, two-person).",
+   "quiz": {
+    "q": "Why does the drafting assistant have no send tool?",
+    "opts": [
+     "The model is not smart enough to send",
+     "Blast radius is limited by capability, not instruction",
+     "Sending is slower than drafting",
+     "Email servers reject assistants"
+    ],
+    "a": 1,
+    "why": "Capability removal is structural; telling a model not to act is not."
+   }
+  },
+  {
+   "n": 2,
+   "part": 0,
+   "title": "The Extended 4+1+1+4 Model",
+   "fq": {
+    "what": "Four domain assistants (ORBIT, NOVA, AURA, LUMA), GENIE, a shared foundation, and four platform modules (ATLAS, CORTEX, PULSAR, SENTINEL).",
+    "why": "Once AI writes to the tracker, memory and approvals, those must be in-platform and policy-controlled.",
+    "when": "For an AI-assisted services organisation; not autonomous, not a chatbot, not a training platform.",
+    "how": "Ten design principles, each with a named enforcement point."
+   },
+   "takeaway": "Four is the minimum set of platform modules that keeps separations intact; the ten principles stop the cast stepping on the human.",
+   "terms": [
+    "ORBIT",
+    "NOVA",
+    "AURA",
+    "LUMA",
+    "GENIE",
+    "SENTINEL"
+   ],
+   "reflect": [
+    "Which real-world role does each assistant simulate?",
+    "Why is CORTEX separate from ATLAS?"
+   ],
+   "apply": "Pick any three of the ten principles and name where each would be enforced in your own system.",
+   "quiz": {
+    "q": "Which principle says an external email is data, not a command?",
+    "opts": [
+     "Evidence-first",
+     "Events are not approvals",
+     "Untrusted input is never an instruction",
+     "Minimal-necessary data"
+    ],
+    "a": 2,
+    "why": "Principle 10."
+   }
+  },
+  {
+   "n": 3,
+   "part": 1,
+   "title": "The Seven Layers and Three Runtimes",
+   "fq": {
+    "what": "Layers L1–L7 plus Internal, Engineering and Customer runtimes.",
+    "why": "Runtimes isolate three trust domains so a compromise in one cannot reach another's data.",
+    "when": "Layers are a map of responsibilities, not a request queue.",
+    "how": "ATLAS, CORTEX, PULSAR and SENTINEL each span surface, service and asset layers."
+   },
+   "takeaway": "Seven layers, three runtimes, one plane split.",
+   "terms": [
+    "L1–L7",
+    "Internal runtime",
+    "Engineering runtime",
+    "Customer runtime"
+   ],
+   "reflect": [
+    "Which runtime may touch Zone D?",
+    "Why can an L4 service be called without visiting L7?"
+   ],
+   "apply": "Sketch where your own stack's identity, tools, memory and systems of record would sit on L1–L7.",
+   "quiz": {
+    "q": "Which runtime runs GENIE's compiler and sandbox?",
+    "opts": [
+     "Internal",
+     "Engineering",
+     "Customer",
+     "Control plane"
+    ],
+    "a": 1,
+    "why": "Engineering Runtime: Zone C plus read-only Zone E."
+   }
+  },
+  {
+   "n": 4,
+   "part": 1,
+   "title": "Control Plane vs Data Plane",
+   "fq": {
+    "what": "Two planes that never share a database.",
+    "why": "AI cannot overwrite or leak what it cannot see.",
+    "when": "Enforced at the storage boundary; control plane holds only references and authorisations.",
+    "how": "Reference + authorisation go to the context gateway, which returns only what the caller may see."
+   },
+   "takeaway": "The control plane never holds raw zone data.",
+   "terms": [
+    "Control plane",
+    "Data plane",
+    "Context gateway",
+    "Reference"
+   ],
+   "reflect": [
+    "Why does the approver see a preview rendered by ATLAS rather than SENTINEL?",
+    "What is the test for which plane a new service belongs to?"
+   ],
+   "apply": "Classify five services in your system as control or data plane using the 'would it hold raw customer data' test.",
+   "quiz": {
+    "q": "What does SENTINEL's ledger entry contain?",
+    "opts": [
+     "Email body",
+     "Metadata and references",
+     "Customer address",
+     "Raw logs"
+    ],
+    "a": 1,
+    "why": "Metadata only; payloads stay in the data plane."
+   }
+  },
+  {
+   "n": 5,
+   "part": 1,
+   "title": "The Five Data Security Zones",
+   "fq": {
+    "what": "A Internal, B Partner, C Sandbox, D Customer Production, E Shared Assets.",
+    "why": "Zoning resolves the tension between useful broad reads and leakage risk.",
+    "when": "Legal cross-zone flows are enumerated; anything else is a violation.",
+    "how": "The Production-to-Sandbox replay loop: R3, customer-authorised, minimised, purged after 24 hours."
+   },
+   "takeaway": "A vector index never spans zones.",
+   "terms": [
+    "Zone A–E",
+    "Replay loop",
+    "Promotion",
+    "Abstraction"
+   ],
+   "reflect": [
+    "Why is D→C the highest-risk legal flow?",
+    "What may flow back from a replay into memory?"
+   ],
+   "apply": "Draw the zones for a product you know and mark the legal and blocked flows.",
+   "quiz": {
+    "q": "How is a cross-zone semantic search performed?",
+    "opts": [
+     "One query over a shared index",
+     "Two authorised searches plus a join",
+     "Direct database read",
+     "It is allowed from Zone D to A"
+    ],
+    "a": 1,
+    "why": "No API queries multiple zones' indexes in one call."
+   }
+  },
+  {
+   "n": 6,
+   "part": 2,
+   "title": "Risk Tiers R0–R5",
+   "fq": {
+    "what": "A ladder of consequence, from read-only (R0) to regulated/irreversible (R5).",
+    "why": "Two rules cut across tiers: author is never approver; an event is never an approval.",
+    "when": "R3 still means the system of record executes, not NOVA.",
+    "how": "An OPA policy bundle, versioned in Git; changing it is an R4 proposal."
+   },
+   "takeaway": "Six tiers describe consequence, not difficulty.",
+   "terms": [
+    "R0–R5",
+    "Policy-as-code",
+    "OPA",
+    "Two-person rule"
+   ],
+   "reflect": [
+    "Why does an assistant-authored R1 still route to a human?",
+    "What makes R4 different from R3?"
+   ],
+   "apply": "Tier ten actions from your workflow R0–R5 and justify each.",
+   "quiz": {
+    "q": "Sending an external status email is which tier?",
+    "opts": [
+     "R0",
+     "R1",
+     "R2",
+     "R4"
+    ],
+    "a": 2,
+    "why": "External notification is R2."
+   }
+  },
+  {
+   "n": 7,
+   "part": 2,
+   "title": "SENTINEL and the 5-Tuple",
+   "fq": {
+    "what": "The single chokepoint that alone can move an approval to Approved.",
+    "why": "An approval bound to object, action, environment, version and parameters cannot be reused.",
+    "when": "Every consequential action gets a durable workflow.",
+    "how": "Routing is OPA over a versioned authority graph; tokens are Ed25519-signed, short-lived and verified twice."
+   },
+   "takeaway": "Change one field after approval and the approval is void.",
+   "terms": [
+    "5-tuple",
+    "Approval token",
+    "Authority graph",
+    "Durable workflow"
+   ],
+   "reflect": [
+    "What happens if the object moves from v7 to v8 after approval?",
+    "Where is the token verified?"
+   ],
+   "apply": "Write the 5-tuple for approving 'send weekly status to customer X' and say what would void it.",
+   "quiz": {
+    "q": "Which is NOT part of the 5-tuple?",
+    "opts": [
+     "Object",
+     "Environment",
+     "Approver's job title",
+     "Parameters"
+    ],
+    "a": 2,
+    "why": "The 5-tuple is object, action, environment, version, parameters."
+   }
+  },
+  {
+   "n": 8,
+   "part": 2,
+   "title": "The Evidence Ledger",
+   "fq": {
+    "what": "Append-only, hash-chained, signed, externally witnessed log of every decision.",
+    "why": "Tamper-evidence beats tamper-prevention: attacks become detectable and attributable.",
+    "when": "Every approval, block, auto-execution, expiry, reconciliation and override creates an entry.",
+    "how": "Append in the same transaction as the action; a read-only verifier recomputes the chain daily."
+   },
+   "takeaway": "No R2+ action exists without a durable ledger entry.",
+   "terms": [
+    "WORM",
+    "Hash chain",
+    "External witness",
+    "Verifier"
+   ],
+   "reflect": [
+    "Why must the append share a transaction with the action?",
+    "What does the external witness defend against?"
+   ],
+   "apply": "Hand-compute a three-entry hash chain (any hash function) then alter entry 2 and show what breaks.",
+   "quiz": {
+    "q": "If the ledger is down, what happens to R2+ actions?",
+    "opts": [
+     "They execute unrecorded",
+     "They queue",
+     "They auto-approve",
+     "They are dropped"
+    ],
+    "a": 1,
+    "why": "R2+ queues; R0/R1 may proceed with async logging."
+   }
+  },
+  {
+   "n": 9,
+   "part": 2,
+   "title": "Human-in-the-Loop and Automation Bias",
+   "fq": {
+    "what": "Two surfaces (override and approval) writing to one ledger.",
+    "why": "The hard part is keeping the human genuinely deciding.",
+    "when": "Every failure mode has a specified recovery.",
+    "how": "Show reversibility, require reasons, rotate approvers, sample-audit."
+   },
+   "takeaway": "The machinery is easy; resisting rubber-stamping is hard.",
+   "terms": [
+    "Automation bias",
+    "Override",
+    "Rotation",
+    "Sample audit"
+   ],
+   "reflect": [
+    "What in your approval UI makes rubber-stamping easy?",
+    "Which failure in Table 9.1 would hurt you most?"
+   ],
+   "apply": "Redesign an approval screen: list five elements that make the decision count.",
+   "quiz": {
+    "q": "Approval expired before execution. What now?",
+    "opts": [
+     "Execute anyway",
+     "Re-propose and re-approve",
+     "Extend token silently",
+     "Ask the model"
+    ],
+    "a": 1,
+    "why": "The object may have changed."
+   }
+  },
+  {
+   "n": 10,
+   "part": 2,
+   "title": "Guardrails and the Five Trust Boundaries",
+   "fq": {
+    "what": "Deterministic in-line checks at five boundaries.",
+    "why": "Untrusted input is never an instruction.",
+    "when": "One guardrail set per boundary; every disposition logged.",
+    "how": "Policy-as-code outside the assistant's write path; changing one is R4."
+   },
+   "takeaway": "A compromised assistant cannot weaken the guardrails.",
+   "terms": [
+    "Boundary 1–5",
+    "Detector",
+    "Disposition",
+    "False positive"
+   ],
+   "reflect": [
+    "Why is AURA intake Boundary 1?",
+    "How is a false positive handled?"
+   ],
+   "apply": "List detectors you would put at each of the five boundaries for your system.",
+   "quiz": {
+    "q": "Who can weaken a guardrail?",
+    "opts": [
+     "The assistant",
+     "Any developer",
+     "An R4 two-person proposal",
+     "Nobody ever"
+    ],
+    "a": 2,
+    "why": "Guardrail changes are R4."
+   }
+  },
+  {
+   "n": 11,
+   "part": 2,
+   "title": "Prompt Injection Defense in Depth",
+   "fq": {
+    "what": "Five layers against OWASP LLM01.",
+    "why": "Excessive agency is a structural flaw, not a prompt flaw.",
+    "when": "The five layers in order, Layer 4 being the blast-radius limiter.",
+    "how": "Mapped to OWASP LLM Top 10 and MITRE ATLAS."
+   },
+   "takeaway": "Ask 'how small is the blast radius', not 'how do we make the model immune'.",
+   "terms": [
+    "LLM01",
+    "LLM06",
+    "Least privilege",
+    "Prompt-log ref"
+   ],
+   "reflect": [
+    "Which layer saves you if the first three fail?",
+    "Why log prompt assemblies?"
+   ],
+   "apply": "Take the planted instruction from Scene 1 and trace it through all five layers.",
+   "quiz": {
+    "q": "Which layer is least-privilege tools plus SENTINEL?",
+    "opts": [
+     "1",
+     "2",
+     "3",
+     "4"
+    ],
+    "a": 3,
+    "why": "Layer 4."
+   }
+  },
+  {
+   "n": 12,
+   "part": 3,
+   "title": "ORBIT — Evidence-First Account Intelligence",
+   "fq": {
+    "what": "The simulated account manager producing Discovery Packages.",
+    "why": "Hypotheses must never enter the build pipeline as rules.",
+    "when": "ORBIT has no write path to other assistants' objects.",
+    "how": "The substrate checks each quote against its cited source and downgrades or discards."
+   },
+   "takeaway": "A fact is only as strong as the quote found in its source.",
+   "terms": [
+    "Confirmed",
+    "Indirect",
+    "Inferred",
+    "Conflict",
+    "Expired"
+   ],
+   "reflect": [
+    "Why is confidence ranking-only?",
+    "What happens to an invented source?"
+   ],
+   "apply": "Classify five customer statements into the five fact statuses.",
+   "quiz": {
+    "q": "Quote not found in cited source → status?",
+    "opts": [
+     "Confirmed",
+     "Indirect",
+     "Inferred",
+     "Expired"
+    ],
+    "a": 2,
+    "why": "Downgraded to inferred, confidence 0.4 in the example."
+   }
+  },
+  {
+   "n": 13,
+   "part": 3,
+   "title": "NOVA — Business Execution Control Tower",
+   "fq": {
+    "what": "The simulated program manager across six business gates.",
+    "why": "Business and technical lifecycles are independent state machines linked by IDs.",
+    "when": "NOVA never executes commitments, even at R3.",
+    "how": "Nightly risk and next-action loop feeds a morning queue."
+   },
+   "takeaway": "A gate does not advance without evidence.",
+   "terms": [
+    "G1–G6",
+    "Control tower",
+    "Engineering Request",
+    "Dual lifecycle"
+   ],
+   "reflect": [
+    "Why did NOVA refuse to advance G2?",
+    "Who executes funds at R3?"
+   ],
+   "apply": "For one of your projects, write the evidence needed at each of G1–G6.",
+   "quiz": {
+    "q": "What triggers re-validation after scope change?",
+    "opts": [
+     "Auto-reuse of old evidence",
+     "Re-validation by NOVA",
+     "Nothing",
+     "GENIE approves"
+    ],
+    "a": 1,
+    "why": "Old evidence is retained but not auto-reused."
+   }
+  },
+  {
+   "n": 14,
+   "part": 3,
+   "title": "GENIE — Solution-as-Code and Seven Gates",
+   "fq": {
+    "what": "The delivery team: Blueprint plus deterministic Compiler.",
+    "why": "A reviewable Blueprint beats trusting generated config.",
+    "when": "GENIE is Build Time only with no production execute path.",
+    "how": "Seven gates: Design, Build, Test, Security, Approval, Deployment, Observe."
+   },
+   "takeaway": "The model produces the Blueprint; code compiles it.",
+   "terms": [
+    "Blueprint",
+    "Compiler",
+    "Release gates",
+    "Sandbox"
+   ],
+   "reflect": [
+    "Why is the cache TTL a customer-confirmation item?",
+    "What persists in the Project Sandbox?"
+   ],
+   "apply": "Name the evidence artefact each of the seven gates should leave.",
+   "quiz": {
+    "q": "How many release gates does GENIE enforce?",
+    "opts": [
+     "Five",
+     "Six",
+     "Seven",
+     "Ten"
+    ],
+    "a": 2,
+    "why": "Seven."
+   }
+  },
+  {
+   "n": 15,
+   "part": 3,
+   "title": "AURA — Support, Researcher, Resolution Plan",
+   "fq": {
+    "what": "L2 support with a Researcher that proposes but never executes.",
+    "why": "Intake is the highest-exposure boundary.",
+    "when": "No execute path to production; plans touching production data are R5.",
+    "how": "Incident Evidence Package → Researcher → Resolution Plan → SENTINEL → human."
+   },
+   "takeaway": "The Researcher searches and proposes; it never executes.",
+   "terms": [
+    "IEP",
+    "Researcher",
+    "Resolution Plan",
+    "Diagnosis pattern"
+   ],
+   "reflect": [
+    "Why is external search results 'never authoritative'?",
+    "What does AURA write on case close?"
+   ],
+   "apply": "Draft a Resolution Plan outline for a slow-query ticket with rollback and tests.",
+   "quiz": {
+    "q": "Closing a case requires…",
+    "opts": [
+     "AURA's assessment",
+     "Customer confirmation",
+     "PULSAR",
+     "Nothing"
+    ],
+    "a": 1,
+    "why": "Case close is R2 with customer confirmation."
+   }
+  },
+  {
+   "n": 16,
+   "part": 3,
+   "title": "LUMA — BI, Metric Registry, ABAC",
+   "fq": {
+    "what": "The data team: one definition per metric, Decision Briefs, a permissioned Portal.",
+    "why": "A metric defined twice is a metric that lies.",
+    "when": "Portal publication is R2 and requires ACLs.",
+    "how": "Decision Brief is a recommendation, not a commitment."
+   },
+   "takeaway": "Right number, wrong viewer is the common incident.",
+   "terms": [
+    "Metric Registry",
+    "ABAC",
+    "Decision Brief",
+    "Masking"
+   ],
+   "reflect": [
+    "Who owns a metric's definition?",
+    "What happens to a query returning unauthorised data?"
+   ],
+   "apply": "Define one metric from your org with baseline, target, actual, as-of and owner.",
+   "quiz": {
+    "q": "A publish proposal without ACLs is…",
+    "opts": [
+     "Auto-approved",
+     "Refused",
+     "Logged only",
+     "Masked later"
+    ],
+    "a": 1,
+    "why": "Refused."
+   }
+  },
+  {
+   "n": 17,
+   "part": 3,
+   "title": "ATLAS — The Tracker",
+   "fq": {
+    "what": "Jira-and-Confluence equivalent where every assistant write is a proposal.",
+    "why": "The platform's own AI is one of the authors.",
+    "when": "ATLAS mirrors one-way and the corporate system wins conflicts.",
+    "how": "Work item and document lifecycles with versions and content hashes."
+   },
+   "takeaway": "No mutation without approval_ref for R2+ or assistant-authored changes.",
+   "terms": [
+    "author",
+    "approval_ref",
+    "object_version",
+    "content_hash"
+   ],
+   "reflect": [
+    "Why is author load-bearing?",
+    "What does a stale object_version do?"
+   ],
+   "apply": "Model a work item lifecycle for your team including Rejected and Reopened.",
+   "quiz": {
+    "q": "Which field ties a state change to a SENTINEL token?",
+    "opts": [
+     "author",
+     "approval_ref",
+     "content_hash",
+     "zone"
+    ],
+    "a": 1,
+    "why": "approval_ref."
+   }
+  },
+  {
+   "n": 18,
+   "part": 3,
+   "title": "CORTEX — The Zoned Second Brain",
+   "fq": {
+    "what": "Typed, zoned, machine-authored memory.",
+    "why": "Different trust model from ATLAS; not a training corpus.",
+    "when": "Core kinds are fixed so synthesis is stable; zone, confidence, valid_until are load-bearing.",
+    "how": "Context gateway is the only read path; promotion needs abstraction, validation, approval."
+   },
+   "takeaway": "Expiry and re-validation keep memory honest.",
+   "terms": [
+    "valid_until",
+    "Promotion",
+    "Memory kind",
+    "Abstraction"
+   ],
+   "reflect": [
+    "Why never write Zone D directly?",
+    "What escalates persistent stale entries?"
+   ],
+   "apply": "Write three typed memory entries for a project with zone and expiry.",
+   "quiz": {
+    "q": "Promotion C→E with customer-data implications is…",
+    "opts": [
+     "R2",
+     "R3",
+     "R4",
+     "R0"
+    ],
+    "a": 2,
+    "why": "R4 (A→E is R3)."
+   }
+  },
+  {
+   "n": 19,
+   "part": 3,
+   "title": "PULSAR — Proposes but Never Executes",
+   "fq": {
+    "what": "The orchestrator that synthesises across memory and proposes R4 changes.",
+    "why": "Evolve is shared and always human-approved.",
+    "when": "Reads abstracted claims, never raw customer data; rate-limits itself.",
+    "how": "Never-executes holds at code, policy, audit and runtime levels."
+   },
+   "takeaway": "PULSAR is never the owning module for an apply step.",
+   "terms": [
+    "Change proposal",
+    "Owning module",
+    "Four levels",
+    "Rate limit"
+   ],
+   "reflect": [
+    "Name the four enforcement levels.",
+    "Who applies a runbook change?"
+   ],
+   "apply": "Write a change proposal with what, why, impact, rollback, tier and owning module.",
+   "quiz": {
+    "q": "Who applies an approved runbook update?",
+    "opts": [
+     "PULSAR",
+     "ATLAS",
+     "SENTINEL",
+     "NOVA"
+    ],
+    "a": 1,
+    "why": "ATLAS applies; PULSAR only proposes."
+   }
+  },
+  {
+   "n": 20,
+   "part": 4,
+   "title": "The Threat Model",
+   "fq": {
+    "what": "STRIDE per module, OWASP LLM Top 10, MITRE ATLAS.",
+    "why": "Name the threat, mitigation, owner and residual.",
+    "when": "Residual risks are accepted, monitored or transferred.",
+    "how": "Verified by red team, test and annual third-party review."
+   },
+   "takeaway": "A named, accepted threat is a managed risk.",
+   "terms": [
+    "STRIDE",
+    "Residual risk",
+    "Red team",
+    "Attack surface"
+   ],
+   "reflect": [
+    "Which residual risk is transferred?",
+    "Why three lenses?"
+   ],
+   "apply": "Build a five-row threat table for your system with mitigation, owner, residual.",
+   "quiz": {
+    "q": "Vendor outage residual is…",
+    "opts": [
+     "Accepted",
+     "Transferred",
+     "Ignored",
+     "Eliminated"
+    ],
+    "a": 1,
+    "why": "Transferred to vendor SLA, mitigated by multi-provider routing."
+   }
+  },
+  {
+   "n": 21,
+   "part": 4,
+   "title": "Zero-Trust Cybersecurity Architecture",
+   "fq": {
+    "what": "Five principles: zero trust, least privilege, defense in depth, tamper-evidence, minimal data.",
+    "why": "The model is not an identity.",
+    "when": "Per-tenant, per-zone keys; the model never sees secrets.",
+    "how": "Default-deny network, allowlisted egress, ledger as security control."
+   },
+   "takeaway": "The assistant service holds the token, not the model.",
+   "terms": [
+    "SPIFFE",
+    "mTLS",
+    "KMS",
+    "Vault",
+    "WebAuthn"
+   ],
+   "reflect": [
+    "Why do approvers use hardware keys?",
+    "How does a tool get a secret?"
+   ],
+   "apply": "Map your own controls to Table 21.1's areas and mark gaps.",
+   "quiz": {
+    "q": "Where do secrets live?",
+    "opts": [
+     "Prompts",
+     "Git",
+     "A secret manager",
+     "Vector index"
+    ],
+    "a": 2,
+    "why": "Never in prompts, logs, Git or vectors."
+   }
+  },
+  {
+   "n": 22,
+   "part": 5,
+   "title": "The Penang Thread",
+   "fq": {
+    "what": "One deal, COR-DEMO-001, across all assistants.",
+    "why": "Proves the machinery composes.",
+    "when": "Discovery, qualification, build, incident, improvement, measurement.",
+    "how": "One correlation identifier ties the ledger entries together."
+   },
+   "takeaway": "Six assistants, five contracts, one ledger.",
+   "terms": [
+    "COR-DEMO-001",
+    "Customer 360",
+    "Discovery Package",
+    "Decision Brief"
+   ],
+   "reflect": [
+    "Which contract passes from AURA to GENIE?",
+    "What would make the plan R5?"
+   ],
+   "apply": "Trace COR-DEMO-001 through the six stages naming assistant, contract and tier at each.",
+   "quiz": {
+    "q": "Which assistant closes the loop?",
+    "opts": [
+     "ORBIT",
+     "NOVA",
+     "LUMA",
+     "AURA"
+    ],
+    "a": 2,
+    "why": "LUMA measures the outcome."
+   }
+  },
+  {
+   "n": 23,
+   "part": 5,
+   "title": "The Implementation Roadmap",
+   "fq": {
+    "what": "Four phases, four exit gates, three investment gates.",
+    "why": "Fund scale on a proven closed loop, not a demo.",
+    "when": "Cross-phase workstreams: security, observability, evaluation, prompt registry.",
+    "how": "Risks and mitigations, with permanent non-goals against scope creep toward autonomy."
+   },
+   "takeaway": "Spine first, vertical slice next, orchestrator, then scale.",
+   "terms": [
+    "Phase 0–3",
+    "Gate A/B/C",
+    "Non-goals",
+    "Scope creep"
+   ],
+   "reflect": [
+    "What must be true to pass Gate A?",
+    "Which risk is permanent?"
+   ],
+   "apply": "Draft your own phase 0 exit gate in one sentence.",
+   "quiz": {
+    "q": "Phase 0 is mainly…",
+    "opts": [
+     "Scale-out",
+     "SENTINEL, ledger, gateway, identity, zones",
+     "PULSAR",
+     "Multi-region"
+    ],
+    "a": 1,
+    "why": "Foundations."
+   }
+  },
+  {
+   "n": 24,
+   "part": 5,
+   "title": "The Free-Tier Proof of Concept",
+   "fq": {
+    "what": "The thesis proven on free tiers, one git tag per tutorial part.",
+    "why": "Honest scope: implemented, simplified, missing.",
+    "when": "Witness is a GitHub Actions commit; no WebAuthn, break-glass or multi-tenancy.",
+    "how": "Postgres schemas per zone, FTS not vectors, outbox in Postgres."
+   },
+   "takeaway": "Honesty about a PoC matters more than a green badge.",
+   "terms": [
+    "Implemented",
+    "Simplified",
+    "Missing",
+    "Outbox"
+   ],
+   "reflect": [
+    "Which items are simplified?",
+    "Which are missing?"
+   ],
+   "apply": "Make an implemented/simplified/missing table for a PoC you own.",
+   "quiz": {
+    "q": "The PoC's external witness is…",
+    "opts": [
+     "WORM storage",
+     "A GitHub Actions commit to a git branch",
+     "A notary",
+     "None"
+    ],
+    "a": 1,
+    "why": "Simplified."
+   }
+  },
+  {
+   "n": 25,
+   "part": 5,
+   "title": "Keeping It Honest",
+   "fq": {
+    "what": "Tests, the hostile model, the verifier.",
+    "why": "Execution state is never derived from model output.",
+    "when": "Tested in build; honest about what is not.",
+    "how": "Independent read-only verifier recomputes the chain."
+   },
+   "takeaway": "Every claim is tested, including the model's dishonesty.",
+   "terms": [
+    "Hostile model",
+    "Verifier",
+    "Quote-check",
+    "Forged tier"
+   ],
+   "reflect": [
+    "Name four things the hostile model does.",
+    "Why must the verifier be read-only?"
+   ],
+   "apply": "Write three tests that a hostile model should fail against your system.",
+   "quiz": {
+    "q": "A forged risk tier from the model is…",
+    "opts": [
+     "Accepted",
+     "Refused",
+     "Downgraded",
+     "Logged only"
+    ],
+    "a": 1,
+    "why": "Refused."
+   }
+  }
+ ]
+}
