@@ -29,7 +29,7 @@ export default function Home() {
     <div className="space-y-10">
       <section className="space-y-4">
         <Badge variant="secondary">Draft Edition · Agentic AI</Badge>
-        <h1 className="text-4xl font-bold tracking-tight">The Orbit Way — Companion Workbook</h1>
+        <h1 className="text-4xl font-bold tracking-tight">The Orbit Way — Companion Website</h1>
         <p className="max-w-2xl text-lg text-muted-foreground">
           Building agentic AI systems where assistants propose, humans approve, and a ledger can't be quietly rewritten.
           Work through 25 chapters using the book's four-question framework: what, why, when, how.
